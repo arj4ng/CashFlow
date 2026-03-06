@@ -7,11 +7,38 @@
 
 import SwiftUI
 
+import SwiftUI
+import SwiftData
+
 @main
 struct Projektwoche1App: App {
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
+    @StateObject private var themeManager = ThemeManager()
+    @AppStorage("darkmode") private var darkMode = false
+    @State private var showSplash = true
+  var body: some Scene {
+    WindowGroup {
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            CashFlowTabView()
+                .environmentObject(themeManager)
+                .preferredColorScheme(darkMode ? .dark : .light)
+                .opacity(showSplash ? 0 : 1)
+                .animation(.easeInOut(duration: 0.35), value: showSplash)
+
+            if showSplash {
+                SplashScreenView {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        showSplash = false
+                    }
+                }
+                .zIndex(1)
+            }
+        }
+        .task {
+            AppLog.info("App launched")
         }
     }
+    .modelContainer(for: [Budget.self, Expense.self, Recipt.self, MonthlyCost.self])
+  }
 }
